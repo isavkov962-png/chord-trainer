@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎹 Учим Аккорды</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --warm: #F5E6D3;
+    --gold: #D4A843;
+    --deep: #2C1810;
+    --rose: #C75B7A;
+    --teal: #3B8B8B;
+    --purple: #6B4C93;
+    --light-teal: #E0F5F5;
+    --light-rose: #FDEEF3;
+    --light-purple: #F0EAF8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(212,168,67,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(199,91,122,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(107,76,147,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--deep);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  header h1 span {
+    color: var(--gold);
+  }
+
+  header p {
+    color: var(--teal);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: var(--gold);
+    font-size: 1.4rem;
+    opacity: 0.6;
+  }
+  .ornament::before, .ornament::after {
+    content: '✦';
+    font-size: 0.7rem;
+    opacity: 0.5;
+  }
+
+  /* Tonality selector */
+  .tonality-bar {
+    background: white;
+    border-radius: 20px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 20px rgba(44,24,16,0.08);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tonality-bar label {
+    font-weight: 700;
+    color: var(--deep);
+    font-size: 0.9rem;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .key-btn {
+    background: var(--warm);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 6px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--deep);
+    transition: all 0.2s;
+  }
+
+  .key-btn:hover { border-color: var(--gold); background: #FDF3E0; }
+  .key-btn.active {
+    background: var(--gold);
+    color: white;
+    box-shadow: 0 2px 8px rgba(212,168,67,0.4);
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .chord-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(44,24,16,0.08);
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s;
+    border: 2px solid transparent;
+  }
+
+  .chord-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(44,24,16,0.14);
+  }
+
+  .chord-card.flipped .card-front { transform: rotateY(180deg); opacity: 0; }
+  .chord-card.flipped .card-back { transform: rotateY(0deg); opacity: 1; }
+
+  .card-header {
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .function-badge {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .chord-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 1.2;
+  }
+
+  .chord-latin {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Piano keys display */
+  .piano-display {
+    position: relative;
+    margin: 0 16px 16px;
+    height: 90px;
+    user-select: none;
+  }
+
+  .piano-wrap {
+    position: relative;
+    display: flex;
+    height: 100%;
+    border-radius: 8px;
+    overflow: visible;
+    border: 1.5px solid #DDD;
+    border-bottom: 3px solid #BBB;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .white-key {
+    flex: 1;
+    background: white;
+    border-right: 1px solid #CCC;
+    border-radius: 0 0 6px 6px;
+    position: relative;
+    transition: background 0.2s;
+    min-width: 20px;
+  }
+  .white-key:last-child { border-right: none; }
+  .white-key.active {
+    background: var(--gold);
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2);
+  }
+  .white-key.tonic.active { background: var(--rose); }
+  .white-key.bass.active { background: var(--teal); }
+
+  .white-key .note-label {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--deep);
+    opacity: 0;
+  }
+  .white-key.active .note-label { opacity: 1; color: white; }
+
+  .black-keys-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 55%;
+    pointer-events: none;
+  }
+
+  .black-key {
+    position: absolute;
+    background: var(--deep);
+    width: 55%;
+    height: 100%;
+    border-radius: 0 0 5px 5px;
+    transform: translateX(-50%);
+    z-index: 2;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+    transition: background 0.2s;
+  }
+  .black-key.active { background: var(--gold); }
+  .black-key.tonic.active { background: var(--rose); }
+
+  .black-key .note-label {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 7px;
+    font-weight: 800;
+    color: white;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .black-key.active .note-label { opacity: 1; }
+
+  /* Info section */
+  .card-info {
+    padding: 0 16px 16px;
+  }
+
+  .chord-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .note-pill {
+    background: var(--warm);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--deep);
+  }
+  .note-pill.tonic { background: #FDEEF3; color: var(--rose); }
+  .note-pill.bass { background: var(--light-teal); color: var(--teal); }
+
+  .chord-desc {
+    font-size: 0.82rem;
+    color: #666;
+    line-height: 1.5;
+    border-top: 1px solid var(--warm);
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+
+  .formula-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .formula-step {
+    background: var(--light-purple);
+    color: var(--purple);
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .formula-arrow {
+    color: var(--gold);
+    font-size: 0.8rem;
+  }
+
+  /* Quiz section */
+  .quiz-section {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    margin-top: 28px;
+    box-shadow: 0 4px 24px rgba(44,24,16,0.08);
+  }
+
+  .quiz-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--deep);
+    margin-bottom: 4px;
+  }
+
+  .quiz-section p {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 20px;
+  }
+
+  .quiz-question {
+    background: linear-gradient(135deg, var(--light-teal), var(--light-rose));
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--deep);
+    margin-bottom: 4px;
+  }
+
+  .quiz-question p {
+    font-size: 0.85rem;
+    color: #666;
+    margin: 0;
+  }
+
+  .quiz-answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-btn {
+    background: var(--warm);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: var(--deep);
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .quiz-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #FDF3E0;
+  }
+  .quiz-btn.correct { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+  .quiz-btn.wrong { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+  .quiz-btn:disabled { cursor: default; }
+
+  .quiz-feedback {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    min-height: 28px;
+    color: var(--teal);
+  }
+
+  .quiz-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  .score-display {
+    font-weight: 700;
+    color: var(--deep);
+    font-size: 0.9rem;
+  }
+
+  .next-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 22px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .next-btn.show { opacity: 1; pointer-events: all; }
+  .next-btn:hover { background: var(--deep); }
+
+  /* Tips */
+  .tip-box {
+    background: linear-gradient(135deg, #FFF8E1, #FEF3C7);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 24px;
+    font-size: 0.85rem;
+    color: var(--deep);
+    line-height: 1.6;
+  }
+  .tip-box strong { color: var(--gold); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--deep);
+    margin: 28px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 480px) {
+    .quiz-answers { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div style="font-size:2.5rem; margin-bottom:8px;">🎹</div>
+    <h1>Учим <span>Аккорды</span></h1>
+    <div class="ornament">♩ ♪ ♫ ♬</div>
+    <p>Интерактивный тренажёр по гармонии</p>
+  </header>
+
+  <!-- Key selector -->
+  <div class="tonality-bar">
+    <label>🎼 Тональность:</label>
+    <button class="key-btn" onclick="setKey('C')">До мажор</button>
+    <button class="key-btn" onclick="setKey('F')">Фа мажор</button>
+    <button class="key-btn active" onclick="setKey('Eb')">Ми♭ мажор</button>
+    <button class="key-btn" onclick="setKey('G')">Соль мажор</button>
+    <button class="key-btn" onclick="setKey('Bb')">Си♭ мажор</button>
+    <button class="key-btn" onclick="setKey('D')">Ре мажор</button>
+    <button class="key-btn" onclick="setKey('Am')">Ля минор</button>
+  </div>
+
+  <div class="section-title">🃏 Карточки аккордов <span style="font-family:Nunito;font-size:0.85rem;color:#999;font-weight:600">(нажми для подробностей)</span></div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <div class="tip-box" id="tipBox"></div>
+
+  <!-- Quiz -->
+  <div class="quiz-section">
+    <h2>🎯 Проверь себя!</h2>
+    <p>Узнай аккорд по его нотам</p>
+
+    <div class="quiz-question">
+      <h3 id="quizChordName">—</h3>
+      <p id="quizHint">Какая функция у этого аккорда?</p>
+    </div>
+
+    <div class="quiz-answers" id="quizAnswers"></div>
+
+    <div class="quiz-feedback" id="quizFeedback"></div>
+
+    <div class="quiz-controls">
+      <div class="score-display" id="scoreDisplay">Правильно: 0 / 0</div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующий →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// --- DATA ---
+const KEYS = {
+  'C': {
+    name: 'До мажор', tip: 'До мажор — «белая» тональность, все ноты на белых клавишах. Идеальна для начала изучения аккордов!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'C', notes: ['C','E','G'], function: 'тоническая', color: '#rose',
+        desc: 'Главный аккорд тональности. Даёт ощущение покоя и завершённости.', formula: ['Прима','+ Терция','+ Квинта'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'F', notes: ['F','A','C'], function: 'субдоминантовая', color: '#teal',
+        desc: 'Создаёт движение от тоники. «Отходит» от дома.', formula: ['Прима','+ Терция','+ Квинта'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'G', notes: ['G','B','D'], function: 'доминантовая', color: '#gold',
+        desc: 'Создаёт напряжение и стремится вернуться к тонике.', formula: ['Прима','+ Терция','+ Квинта'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'F/A', notes: ['A','C','F'], function: 'субдоминантовая', color: '#teal',
+        desc: 'Субдоминанта с терцовым тоном в басу. Мягче, чем основной вид.', formula: ['Терция в басу','+ Прима','+ Квинта'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'F/C', notes: ['C','F','A'], function: 'субдоминантовая', color: '#teal',
+        desc: 'Субдоминанта с квинтовым тоном в басу. Часто перед кадансом.', formula: ['Квинта в басу','+ Прима','+ Терция'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'G⁷', notes: ['G','B','D','F'], function: 'доминантовая', color: '#gold',
+        desc: 'Доминанта с септимой. Самый выразительный из доминантовых аккордов!', formula: ['Прима','+ Терция','+ Квинта','+ Септима'], emoji: '⚡' },
+    ]
+  },
+  'Eb': {
+    name: 'Ми♭ мажор', tip: 'Ми♭ мажор — торжественная, немного героическая тональность. Три бемоля: Си♭, Ми♭, Ля♭. Любимая тональность Бетховена!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'E♭', notes: ['E♭','G','B♭'], function: 'тоническая',
+        desc: 'Главный аккорд тональности Ми♭ мажор. Покой и завершённость.', formula: ['Ми♭','+ Соль','+ Си♭'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'A♭', notes: ['A♭','C','E♭'], function: 'субдоминантовая',
+        desc: 'Четвёртая ступень — Ля♭ мажор. Мягкое движение от тоники.', formula: ['Ля♭','+ До','+ Ми♭'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'B♭', notes: ['B♭','D','F'], function: 'доминантовая',
+        desc: 'Пятая ступень — Си♭ мажор. Напряжение и тяготение к тонике.', formula: ['Си♭','+ Ре','+ Фа'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'A♭/C', notes: ['C','E♭','A♭'], function: 'субдоминантовая',
+        desc: 'Субдоминанта с До в басу. Все ноты — стойкие! До→До, Ми♭→Ми♭, Ля♭→Соль.', formula: ['До в басу','+ Ми♭','+ Ля♭'], emoji: '🌊', inversion: 'Секстаккорд',
+        highlight: 'Стойкие ноты: До, Ми♭ остаются на месте!' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'A♭/E♭', notes: ['E♭','A♭','C'], function: 'субдоминантовая',
+        desc: 'Субдоминанта с Ми♭ в басу. Типичная каденция: S⁶₄ → D → T', formula: ['Ми♭ в басу','+ Ля♭','+ До'], emoji: '🌊', inversion: 'Квартсекстаккорд',
+        highlight: 'Используй перед кадансом!' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'B♭⁷', notes: ['B♭','D','F','A♭'], function: 'доминантовая',
+        desc: 'Доминантсептаккорд. Очень выразительный! Ля♭ — характерный звук (нона).', formula: ['Си♭','+ Ре','+ Фа','+ Ля♭'], emoji: '⚡' },
+    ]
+  },
+  'F': {
+    name: 'Фа мажор', tip: 'Фа мажор — мягкая, певучая тональность. Один бемоль: Си♭. Прекрасна для пения!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'F', notes: ['F','A','C'], function: 'тоническая', desc: 'Главный аккорд Фа мажора.', formula: ['Фа','+ Ля','+ До'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'B♭', notes: ['B♭','D','F'], function: 'субдоминантовая', desc: 'Четвёртая ступень — Си♭ мажор.', formula: ['Си♭','+ Ре','+ Фа'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'C', notes: ['C','E','G'], function: 'доминантовая', desc: 'Пятая ступень — До мажор.', formula: ['До','+ Ми','+ Соль'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'B♭/D', notes: ['D','F','B♭'], function: 'субдоминантовая', desc: 'Субдоминанта с Ре в басу.', formula: ['Ре в басу','+ Фа','+ Си♭'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'B♭/F', notes: ['F','B♭','D'], function: 'субдоминантовая', desc: 'Субдоминанта с Фа в басу.', formula: ['Фа в басу','+ Си♭','+ Ре'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'C⁷', notes: ['C','E','G','B♭'], function: 'доминантовая', desc: 'Доминантсептаккорд Фа мажора.', formula: ['До','+ Ми','+ Соль','+ Си♭'], emoji: '⚡' },
+    ]
+  },
+  'G': {
+    name: 'Соль мажор', tip: 'Соль мажор — яркая, радостная тональность. Один диез: Фа#. Очень популярна в народной музыке!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'G', notes: ['G','B','D'], function: 'тоническая', desc: 'Главный аккорд Соль мажора.', formula: ['Соль','+ Си','+ Ре'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'C', notes: ['C','E','G'], function: 'субдоминантовая', desc: 'Четвёртая ступень — До мажор.', formula: ['До','+ Ми','+ Соль'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'D', notes: ['D','F#','A'], function: 'доминантовая', desc: 'Пятая ступень — Ре мажор (с Фа#).', formula: ['Ре','+ Фа#','+ Ля'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'C/E', notes: ['E','G','C'], function: 'субдоминантовая', desc: 'Субдоминанта с Ми в басу.', formula: ['Ми в басу','+ Соль','+ До'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'C/G', notes: ['G','C','E'], function: 'субдоминантовая', desc: 'Субдоминанта с Соль в басу.', formula: ['Соль в басу','+ До','+ Ми'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'D⁷', notes: ['D','F#','A','C'], function: 'доминантовая', desc: 'Доминантсептаккорд Соль мажора.', formula: ['Ре','+ Фа#','+ Ля','+ До'], emoji: '⚡' },
+    ]
+  },
+  'Bb': {
+    name: 'Си♭ мажор', tip: 'Си♭ мажор — мягкая, тёплая тональность. Два бемоля: Си♭, Ми♭. Очень удобна для пения!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'B♭', notes: ['B♭','D','F'], function: 'тоническая', desc: 'Главный аккорд Си♭ мажора.', formula: ['Си♭','+ Ре','+ Фа'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'E♭', notes: ['E♭','G','B♭'], function: 'субдоминантовая', desc: 'Четвёртая ступень — Ми♭ мажор.', formula: ['Ми♭','+ Соль','+ Си♭'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'F', notes: ['F','A','C'], function: 'доминантовая', desc: 'Пятая ступень — Фа мажор.', formula: ['Фа','+ Ля','+ До'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'E♭/G', notes: ['G','B♭','E♭'], function: 'субдоминантовая', desc: 'Субдоминанта с Соль в басу.', formula: ['Соль в басу','+ Си♭','+ Ми♭'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'E♭/B♭', notes: ['B♭','E♭','G'], function: 'субдоминантовая', desc: 'Субдоминанта с Си♭ в басу.', formula: ['Си♭ в басу','+ Ми♭','+ Соль'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'F⁷', notes: ['F','A','C','E♭'], function: 'доминантовая', desc: 'Доминантсептаккорд Си♭ мажора.', formula: ['Фа','+ Ля','+ До','+ Ми♭'], emoji: '⚡' },
+    ]
+  },
+  'D': {
+    name: 'Ре мажор', tip: 'Ре мажор — блестящая, праздничная тональность. Два диеза: Фа#, До#. Любят скрипачи и певцы!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'D', notes: ['D','F#','A'], function: 'тоническая', desc: 'Главный аккорд Ре мажора.', formula: ['Ре','+ Фа#','+ Ля'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'G', notes: ['G','B','D'], function: 'субдоминантовая', desc: 'Четвёртая ступень — Соль мажор.', formula: ['Соль','+ Си','+ Ре'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'A', notes: ['A','C#','E'], function: 'доминантовая', desc: 'Пятая ступень — Ля мажор.', formula: ['Ля','+ До#','+ Ми'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'G/B', notes: ['B','D','G'], function: 'субдоминантовая', desc: 'Субдоминанта с Си в басу.', formula: ['Си в басу','+ Ре','+ Соль'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'G/D', notes: ['D','G','B'], function: 'субдоминантовая', desc: 'Субдоминанта с Ре в басу.', formula: ['Ре в басу','+ Соль','+ Си'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'A⁷', notes: ['A','C#','E','G'], function: 'доминантовая', desc: 'Доминантсептаккорд Ре мажора.', formula: ['Ля','+ До#','+ Ми','+ Соль'], emoji: '⚡' },
+    ]
+  },
+  'Am': {
+    name: 'Ля минор', tip: 'Ля минор — грустная, задумчивая тональность. Параллельна До мажору. Очень выразительна!',
+    chords: [
+      { name: 'Тоника', short: 'T (I)', symbol: 'Am', notes: ['A','C','E'], function: 'тоническая', desc: 'Главный аккорд Ля минора.', formula: ['Ля','+ До','+ Ми'], emoji: '🏠' },
+      { name: 'Субдоминанта', short: 'S (IV)', symbol: 'Dm', notes: ['D','F','A'], function: 'субдоминантовая', desc: 'Четвёртая ступень — Ре минор.', formula: ['Ре','+ Фа','+ Ля'], emoji: '🌊' },
+      { name: 'Доминанта', short: 'D (V)', symbol: 'E', notes: ['E','G#','B'], function: 'доминантовая', desc: 'Пятая ступень — Ми мажор (с Соль#, VII↑).', formula: ['Ми','+ Соль#','+ Си'], emoji: '⚡' },
+      { name: 'S секстаккорд', short: 'S⁶ (IV⁶)', symbol: 'Dm/F', notes: ['F','A','D'], function: 'субдоминантовая', desc: 'Субдоминанта с Фа в басу.', formula: ['Фа в басу','+ Ля','+ Ре'], emoji: '🌊', inversion: 'Секстаккорд' },
+      { name: 'S квартсекстаккорд', short: 'S⁶₄ (IV⁶₄)', symbol: 'Dm/A', notes: ['A','D','F'], function: 'субдоминантовая', desc: 'Субдоминанта с Ля в басу.', formula: ['Ля в басу','+ Ре','+ Фа'], emoji: '🌊', inversion: 'Квартсекстаккорд' },
+      { name: 'D⁷ — септаккорд', short: 'D⁷ (V⁷)', symbol: 'E⁷', notes: ['E','G#','B','D'], function: 'доминантовая', desc: 'Доминантсептаккорд Ля минора.', formula: ['Ми','+ Соль#','+ Си','+ Ре'], emoji: '⚡' },
+    ]
+  }
+};
+
+// Piano layout helpers
+const NOTE_DISPLAY = {
+  'C':'До','D':'Ре','E':'Ми','F':'Фа','G':'Соль','A':'Ля','B':'Си',
+  'C#':'До#','D#':'Ре#','F#':'Фа#','G#':'Соль#','A#':'Ля#',
+  'Cb':'До♭','Db':'Ре♭','Eb':'Ми♭','Fb':'Фа♭','Gb':'Соль♭','Ab':'Ля♭','Bb':'Си♭'
+};
+function noteRu(n){ return NOTE_DISPLAY[n] || n; }
+
+const ENHARMONIC = {'Eb':'D#','Ab':'G#','Bb':'A#','Db':'C#','Gb':'F#','Cb':'B','Fb':'E'};
+function normNote(n){ return ENHARMONIC[n] || n; }
+
+function buildPiano(activeNotes, tonicNote) {
+  const whites = ['C','D','E','F','G','A','B','C','D','E','F','G','A','B'];
+  const active = activeNotes.map(normNote);
+  const tonic = normNote(tonicNote);
+
+  let whiteHTML = '';
+  for(let i = 0; i < whites.length; i++){
+    const n = whites[i];
+    const isActive = active.includes(n);
+    const isTonic = isActive && n === tonic;
+    const cls = 'white-key' + (isActive ? ' active' : '') + (isTonic ? ' tonic' : '');
+    whiteHTML += '<div class="' + cls + '" style="flex:1"><div class="note-label">' + (isActive ? noteRu(n) : '') + '</div></div>';
+  }
+
+  const blackPositions = [
+    {n:'C#',pos:1},{n:'D#',pos:2},{n:'F#',pos:4},{n:'G#',pos:5},{n:'A#',pos:6},
+    {n:'C#',pos:8},{n:'D#',pos:9},{n:'F#',pos:11},{n:'G#',pos:12},{n:'A#',pos:13}
+  ];
+  const wkW = 100 / 14;
+  let blackHTML = '';
+  for(let i = 0; i < blackPositions.length; i++){
+    const b = blackPositions[i];
+    const isActive = active.includes(b.n);
+    const isTonic = isActive && b.n === tonic;
+    const left = (b.pos * wkW + wkW * 0.6).toFixed(2);
+    const cls = 'black-key' + (isActive ? ' active' : '') + (isTonic ? ' tonic' : '');
+    blackHTML += '<div class="' + cls + '" style="left:' + left + '%"><div class="note-label">' + (isActive ? noteRu(b.n) : '') + '</div></div>';
+  }
+
+  return '<div class="piano-wrap">' + whiteHTML + '</div><div class="black-keys-layer">' + blackHTML + '</div>';
+}
+
+function getFuncColor(f){
+  if(f === 'тоническая') return '#C75B7A';
+  if(f === 'субдоминантовая') return '#3B8B8B';
+  return '#D4A843';
+}
+
+let currentKey = 'Eb';
+let quizScore = 0;
+let quizTotal = 0;
+let quizAnswered = false;
+let currentQuizChord = null;
+
+const KEY_NAMES = {
+  'C':'До мажор','F':'Фа мажор','Eb':'Ми\u266d мажор',
+  'G':'Соль мажор','Bb':'Си\u266d мажор','D':'Ре мажор','Am':'Ля минор'
+};
+
+function setKey(k){
+  currentKey = k;
+  document.querySelectorAll('.key-btn').forEach(function(b){
+    b.classList.remove('active');
+    if(b.textContent.trim() === KEY_NAMES[k]) b.classList.add('active');
+  });
+  renderCards();
+  updateTip();
+  nextQuestion();
+}
+
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  const chords = KEYS[currentKey].chords;
+  let html = '';
+  for(let i = 0; i < chords.length; i++){
+    const ch = chords[i];
+    const color = getFuncColor(ch.function);
+    const piano = buildPiano(ch.notes, ch.notes[0]);
+    let pills = '';
+    for(let j = 0; j < ch.notes.length; j++){
+      const cls = j === 0 ? 'note-pill tonic' : 'note-pill';
+      pills += '<span class="' + cls + '">' + noteRu(ch.notes[j]) + '</span>';
+    }
+    let formula = '';
+    for(let j = 0; j < ch.formula.length; j++){
+      if(j === 0){
+        formula += '<span class="formula-step">' + ch.formula[j] + '</span>';
+      } else {
+        formula += '<span class="formula-arrow">\u2192</span><span class="formula-step">' + ch.formula[j] + '</span>';
+      }
+    }
+    const invBadge = ch.inversion
+      ? '<span style="background:#F0EAF8;color:#6B4C93;border-radius:8px;padding:2px 8px;font-size:0.72rem;font-weight:700;margin-left:6px">' + ch.inversion + '</span>'
+      : '';
+    const highlightBox = ch.highlight
+      ? '<div style="background:#FFFDE7;border-left:3px solid #D4A843;border-radius:6px;padding:7px 10px;margin-top:8px;font-size:0.78rem;color:#7B6000;font-weight:600">\uD83D\uDCA1 ' + ch.highlight + '</div>'
+      : '';
+
+    html += '<div class="chord-card" data-idx="' + i + '" style="border-color:' + color + '22">'
+      + '<div class="card-header" style="border-bottom:2px solid ' + color + '18">'
+      + '<div class="function-badge">' + ch.emoji + '</div>'
+      + '<div><div class="chord-name">' + ch.name + '</div>'
+      + '<div class="chord-latin" style="color:' + color + '">' + ch.short + ' ' + invBadge + '</div></div>'
+      + '</div>'
+      + '<div class="piano-display">' + piano + '</div>'
+      + '<div class="card-info"><div class="chord-notes">' + pills + '</div>'
+      + '<div class="chord-desc">' + ch.desc + highlightBox
+      + '<div class="formula-row">' + formula + '</div></div></div></div>';
+  }
+  grid.innerHTML = html;
+
+  // Toggle flip on click
+  grid.querySelectorAll('.chord-card').forEach(function(card){
+    card.addEventListener('click', function(){ this.classList.toggle('flipped'); });
+  });
+}
+
+function updateTip(){
+  document.getElementById('tipBox').innerHTML = '<strong>\uD83D\uDCA1 О тональности:</strong> ' + KEYS[currentKey].tip;
+}
+
+// --- QUIZ ---
+function nextQuestion(){
+  const chords = KEYS[currentKey].chords;
+  currentQuizChord = chords[Math.floor(Math.random() * chords.length)];
+
+  document.getElementById('quizChordName').textContent = currentQuizChord.notes.map(noteRu).join(' \u2013 ');
+  document.getElementById('quizHint').textContent = 'Определи функцию аккорда в ' + KEYS[currentKey].name;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('nextBtn').classList.remove('show');
+  quizAnswered = false;
+
+  const funcOptions = [
+    { label: '\uD83C\uDFE0 Тоника (T)', value: 'тоническая' },
+    { label: '\uD83C\uDF0A Субдоминанта (S)', value: 'субдоминантовая' },
+    { label: '\u26A1 Доминанта (D)', value: 'доминантовая' },
+    { label: currentQuizChord.inversion ? '\uD83D\uDCD0 ' + currentQuizChord.inversion : '\uD83D\uDD00 Вводный аккорд', value: '__distractor__' }
+  ].sort(function(){ return Math.random() - 0.5; });
+
+  const answersDiv = document.getElementById('quizAnswers');
+  let btnHtml = '';
+  for(let i = 0; i < funcOptions.length; i++){
+    btnHtml += '<button class="quiz-btn" data-val="' + funcOptions[i].value + '">' + funcOptions[i].label + '</button>';
+  }
+  answersDiv.innerHTML = btnHtml;
+
+  answersDiv.querySelectorAll('.quiz-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ checkAnswer(this, this.getAttribute('data-val')); });
+  });
+}
+
+function checkAnswer(btn, val){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  quizTotal++;
+
+  const correct = currentQuizChord.function;
+  const isCorrect = val === correct;
+  if(isCorrect) quizScore++;
+
+  document.querySelectorAll('.quiz-btn').forEach(function(b){
+    b.disabled = true;
+    const bVal = b.getAttribute('data-val');
+    if(bVal === correct) b.classList.add('correct');
+    else if(b === btn && !isCorrect) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('quizFeedback');
+  if(isCorrect){
+    fb.textContent = '\u2705 Правильно!' + (currentQuizChord.inversion ? ' (' + currentQuizChord.inversion + ')' : '');
+    fb.style.color = '#16A34A';
+  } else {
+    const name = correct === 'тоническая' ? 'тоника' : correct === 'субдоминантовая' ? 'субдоминанта' : 'доминанта';
+    fb.textContent = '\u274C Это ' + name + '. Попробуй ещё!';
+    fb.style.color = '#DC2626';
+  }
+
+  document.getElementById('scoreDisplay').textContent = 'Правильно: ' + quizScore + ' / ' + quizTotal;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+// Init
+renderCards();
+updateTip();
+nextQuestion();
+</script>
+</body>
+</html>
